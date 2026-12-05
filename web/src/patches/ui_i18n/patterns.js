@@ -29,6 +29,13 @@ function translateQuotaPeriod(period, lang) {
   var p = String(period || '').trim().toLowerCase();
   var hMatch = p.match(/^(\d+)[ -]?hour$/);
   if (p === 'five-hour' || p === 'five hour') hMatch = [p, '5'];
+  if (lang === 'de') {
+    if (p === 'weekly') return 'wöchentlich';
+    if (p === 'daily') return 'täglich';
+    if (p === 'monthly') return 'monatlich';
+    if (p === 'hourly') return 'stündlich';
+    if (hMatch) return hMatch[1] + '-Stunden';
+  }
   if (lang === 'es') {
     if (p === 'weekly') return 'semanal';
     if (p === 'daily') return 'diario';
@@ -60,6 +67,16 @@ function translateQuotaPeriod(period, lang) {
 function translateQuotaDuration(dur, lang) {
   var s = String(dur || '').trim();
   if (!s) return s;
+  if (lang === 'de') {
+    if (/^less than a minute$/i.test(s)) return 'weniger als eine Minute';
+    return s
+      .replace(/(\\d+)\\s+days?/gi, function(_, n) { return n + (n === '1' ? ' Tag' : ' Tage'); })
+      .replace(/(\\d+)\\s+hours?/gi, function(_, n) { return n + (n === '1' ? ' Stunde' : ' Stunden'); })
+      .replace(/(\\d+)\\s+minutes?/gi, function(_, n) { return n + (n === '1' ? ' Minute' : ' Minuten'); })
+      .replace(/(\\d+)\\s+seconds?/gi, function(_, n) { return n + (n === '1' ? ' Sekunde' : ' Sekunden'); })
+      .replace(/,\\s*/g, ' und ')
+      .replace(/\\s+and\\s+/gi, ' und ');
+  }
   if (lang === 'es') {
     if (/^less than a minute$/i.test(s)) return 'menos de un minuto';
     return s
@@ -760,4 +777,51 @@ var PATTERNS_ZH_TW = [
   [/^Failed to load (.+)$/, '載入 $1 失敗'],
   [/^You have (\d+) conversations in progress\. Updating will interrupt them, and they will automatically resume once the update completes\.$/, '您有 $1 個正在進行的對話。更新將暫時中斷它們，並在更新完成後自動恢復。'],
   [/^You have (\d+) conversations in progress\. Updating will cancel them and you'll need to manually restart them\.$/, '您有 $1 個正在進行的對話。更新將取消它們，之後需要您手動重新開始。']
+];
+
+var PATTERNS_DE = [
+  [/^((?:Gemini|Claude|GPT|Orchestrator)[0-9A-Za-z .()+-]*?)\\s+(Extra High|High|Medium|Low)(\\s*·\\s*.+)?$/i, function(_, mdl, lvl, tail) {
+    return mdl + ' ' + translateEffortWord(lvl, 'de') + (tail || '');
+  }],
+  [/^(Extra High|High|Medium|Low)(\\s*·\\s*.+)$/i, function(_, lvl, tail) {
+    return translateEffortWord(lvl, 'de') + tail;
+  }],
+  [/^Select model, current:\\s*(.+)$/i, function(_, cur) {
+    return 'Modell auswählen, aktuell: ' + translateStringForLang(cur, 'de');
+  }],
+  [/^(\\d+)[ -]Hour Limit Remaining$/i, '$1 Stunden verbleibendes Kontingent'],
+  [/^You have used some of your (.+?) limit, it will (?:fully )?refresh in (.+)\\.$/i, function(_, per, dur) {
+    return 'Du hast einen Teil deines ' + translateQuotaPeriod(per, 'de') + ' Kontingents verbraucht. Es wird in ' + translateQuotaDuration(dur, 'de') + ' vollständig zurückgesetzt.';
+  }],
+  [/^You have (?:reached|used all of|exhausted) your (.+?) limit, it will (?:fully )?refresh in (.+)\\.$/i, function(_, per, dur) {
+    return 'Du hast dein ' + translateQuotaPeriod(per, 'de') + ' Kontingent ausgeschöpft. Es wird in ' + translateQuotaDuration(dur, 'de') + ' vollständig zurückgesetzt.';
+  }],
+  [/^You haven't used any of your (.+?) limit\\.?$/i, function(_, per) {
+    return 'Du hast dein ' + translateQuotaPeriod(per, 'de') + ' Kontingent noch nicht genutzt.';
+  }],
+  [/^(?:Fully )?[Rr]efreshes in (.+?)\\.?$/, function(_, dur) {
+    return 'Wird in ' + translateQuotaDuration(dur, 'de') + ' zurückgesetzt';
+  }],
+  [/^[Rr]esets in (.+?)\\.?$/, function(_, dur) {
+    return 'Wird in ' + translateQuotaDuration(dur, 'de') + ' zurückgesetzt';
+  }],
+  [/^Welcome to (.+)!$/, 'Willkommen bei $1!'],
+  [/^Welcome to (.+)$/, 'Willkommen bei $1'],
+  [/^Thinking for (\\d+)s$/, 'Denkt seit $1 s'],
+  [/^Thought for (\\d+)s$/, 'Nachgedacht: $1 s'],
+  [/^Worked for (.+)$/, '$1 gearbeitet'],
+  [/^Running for (.+)$/, 'Läuft seit $1'],
+  [/^Waiting for command completion \\(up to (\\d+) seconds\\)$/, 'Warte auf den Abschluss des Befehls (bis zu $1 Sekunden)'],
+  [/^Step (\\d+) of (\\d+)$/, 'Schritt $1 von $2'],
+  [/^Turn (\\d+) of (\\d+)$/, 'Durchgang $1 von $2'],
+  [/^Question (\\d+) of (\\d+)$/, 'Frage $1 von $2'],
+  [/^Version ([0-9A-Za-z._+-]+)$/, 'Version $1'],
+  [/^Connected to (.+)$/, 'Verbunden mit $1'],
+  [/^Couldn't connect to (.+)$/, 'Verbindung zu $1 fehlgeschlagen'],
+  [/^Configure (.+)$/, '$1 konfigurieren'],
+  [/^Install (.+)$/, '$1 installieren'],
+  [/^Enable (.+)$/, '$1 aktivieren'],
+  [/^Loading (.+)\\.\\.\\.$/, '$1 wird geladen...'],
+  [/^Details for (.+)$/, 'Details zu $1'],
+  [/^Failed to load (.+)$/, '$1 konnte nicht geladen werden']
 ];
