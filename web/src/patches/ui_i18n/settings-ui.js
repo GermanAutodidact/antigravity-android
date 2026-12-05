@@ -5,6 +5,12 @@
  */
 
 var LANG_UI_TEXT = {
+  de: {
+    sectionTitle: 'Sprache',
+    rowTitle: 'App-Sprache',
+    rowDesc: 'Wähle die Anzeigesprache für Menüs, Einstellungen und Dialoge.',
+    autoLabel: 'Automatisch (System)'
+  },
   en: {
     sectionTitle: 'Language',
     rowTitle: 'App Language',
@@ -147,11 +153,7 @@ function renderSettingsLanguageSection() {
 
     var opts = [
       { value: 'auto', id: 'agy-settings-lang-opt-auto', text: copy.autoLabel },
-      { value: 'en', id: 'agy-settings-lang-opt-en', text: 'English' },
-      { value: 'es', id: 'agy-settings-lang-opt-es', text: 'Español' },
-      { value: 'ar', id: 'agy-settings-lang-opt-ar', text: 'العربية' },
-      { value: 'zh-cn', id: 'agy-settings-lang-opt-zh-cn', text: '简体中文' },
-      { value: 'zh-tw', id: 'agy-settings-lang-opt-zh-tw', text: '繁體中文' }
+      { value: 'de', id: 'agy-settings-lang-opt-de', text: 'Deutsch' }
     ];
     for (var i = 0; i < opts.length; i++) {
       var opt = document.createElement('option');
